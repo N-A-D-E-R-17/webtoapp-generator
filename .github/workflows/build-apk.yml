@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,8 +26,12 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Extract project
+        run: unzip -q webtoapp-generator-phone-build.zip -d source
+
+      - name: Create debug signing key
         run: |
-          unzip -q webtoapp-generator-phone-build.zip -d source
+          cd source/webtoapp-generator-inspect
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Build APK
         run: |
@@ -37,3 +44,4 @@ jobs:
         with:
           name: webtoapp-apk
           path: source/webtoapp-generator-inspect/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
